@@ -134,7 +134,8 @@ const C={
  cannon:{name:'珊瑚炮台',s:'炮台',cost:3,kind:'build',hp:650,dmg:85,hit:.9,range:5.5,r:.75,life:30,proj:'ball',desc:'防御建筑，能把只打建筑的敌人引开，30 秒后风化。'},
  octo:{name:'墨汁章鱼',s:'章鱼',cost:4,kind:'unit',hp:380,dmg:105,hit:1.1,range:5.5,speed:1,r:.5,sight:6.5,hitsAir:1,proj:'ink',desc:'远程喷墨，地面和空中都能打。'},
  puffer:{name:'河豚炸弹',s:'河豚',cost:4,kind:'spell',rad:2.5,dmg:320,desc:'从珊瑚堡掷出河豚，落地后大范围爆炸。'},
- turtle:{name:'巨岩海龟',s:'海龟',cost:5,kind:'unit',hp:2300,dmg:130,hit:1.5,range:.5,speed:.65,r:.85,sight:7,bOnly:1,desc:'只攻击建筑的重型坦克，推塔主力。'}
+ turtle:{name:'巨岩海龟',s:'海龟',cost:5,kind:'unit',hp:2300,dmg:130,hit:1.5,range:.5,speed:.65,r:.85,sight:7,bOnly:1,desc:'只攻击建筑的重型坦克，推塔主力。'},
+ michael:{name:'Michael',s:'Michael',cost:9,kind:'unit',hp:5500,dmg:200,hit:2,range:.5,speed:.5,r:1.15,sight:6,splash:1,desc:'胖到离谱的超重型海象坦克，走得最慢，一个肚皮砸下去，身边的地面敌人全遭殃。'}
 };
 const TS={tower:{hp:1800,dmg:60,hit:.8,range:7,r:1.3},core:{hp:3000,dmg:80,hit:1,range:7,r:1.8}};
 const DIFF={easy:{n:'简单',react:1.6,mult:.85,think:1.5,smart:.45},normal:{n:'普通',react:.9,mult:1,think:.9,smart:.8},hard:{n:'困难',react:.45,mult:1.12,think:.5,smart:1}};
@@ -214,7 +215,21 @@ const SPR={
   path();c.strokeStyle='#145e4d';c.lineWidth=.27;c.stroke();path();c.strokeStyle='#38b894';c.lineWidth=.18;c.stroke();
   c.fillStyle='#38b894';c.strokeStyle='#145e4d';c.lineWidth=.04;circ(c,.55,-.4,.15);c.fill();c.stroke();
   c.fillStyle='#fff';circ(c,.6,-.44,.05);c.fill();c.fillStyle='#111';circ(c,.61,-.44,.025);c.fill();
-  c.fillStyle='#ffe14d';c.strokeStyle='#9c7c14';c.lineWidth=.03;c.beginPath();c.moveTo(-.02,-.7);c.lineTo(-.32,-.2);c.lineTo(-.13,-.2);c.lineTo(-.3,.16);c.lineTo(.1,-.34);c.lineTo(-.09,-.34);c.closePath();c.fill();c.stroke()}
+  c.fillStyle='#ffe14d';c.strokeStyle='#9c7c14';c.lineWidth=.03;c.beginPath();c.moveTo(-.02,-.7);c.lineTo(-.32,-.2);c.lineTo(-.13,-.2);c.lineTo(-.3,.16);c.lineTo(.1,-.34);c.lineTo(-.09,-.34);c.closePath();c.fill();c.stroke()},
+ michael(c,p,s){shadow(c,1.15,.05);c.save();c.rotate(s.ang);
+  const j=s.mv?Math.sin(s.t*7):Math.sin(s.t*2)*.4,sl=s.atk>0?.08:0,sx=1+j*.035+sl,sy=1-j*.035+sl*1.4;
+  c.fillStyle=p.d;for(const sd of[-1,1]){ell(c,.3+j*.06*sd,sd*1.04,.34,.16,sd*.6);c.fill();ell(c,-1.02,sd*.3,.3,.15,-sd*.5);c.fill()}
+  c.save();c.scale(sx,sy);
+  c.fillStyle=p.m;c.strokeStyle=p.d;c.lineWidth=.06;ell(c,-.05,0,1,1.1);c.fill();c.stroke();
+  c.lineWidth=.045;c.globalAlpha*=.55;for(const x of[-.2,-.48,-.74]){c.beginPath();c.arc(x+1.4,0,1.4,PI-.55,PI+.55);c.stroke()}
+  c.fillStyle=p.l;ell(c,-.28,-.42,.36,.22,-.3);c.fill();c.globalAlpha/=.55;
+  c.lineWidth=.05;c.beginPath();c.arc(1.2,0,.98,PI-.62,PI+.62);c.stroke();
+  c.fillStyle=p.m;c.lineWidth=.06;ell(c,.78,0,.42,.5);c.fill();c.stroke();
+  c.fillStyle='#fffbef';c.strokeStyle='#b9ad92';c.lineWidth=.03;for(const sd of[-1,1]){c.beginPath();c.moveTo(1.06,sd*.06);c.lineTo(1.48,sd*.15);c.lineTo(1.08,sd*.2);c.closePath();c.fill();c.stroke()}
+  c.fillStyle=p.l;c.strokeStyle=p.d;c.lineWidth=.035;for(const sd of[-1,1]){circ(c,1.03,sd*.14,.17);c.fill();c.stroke()}
+  c.fillStyle=p.d;for(const sd of[-1,1])for(const[x,y]of[[1.0,.1],[1.08,.16],[.98,.2]]){circ(c,x,sd*y,.022);c.fill()}
+  c.fillStyle='#3a2a2a';ell(c,1.16,0,.07,.1);c.fill();
+  eyes(c,.74,0,.2,.075,0);c.restore();c.restore()}
 };
 
 function drawLight(c,e,p){c.save();c.translate(e.x,e.y);
@@ -283,7 +298,7 @@ function newGame(diff){
  tower(1,'tower',3.5,5.5);tower(1,'tower',14.5,5.5);tower(1,'core',9,2.4)}
 function mk(team,type,x,y,o){const e=Object.assign({id:G.id++,team,type,x,y,px:x,py:y,ang:team?PI/2:-PI/2,cd:0,tg:null,rt:0,dep:0,stun:0,flash:0,atk:0,mv:0,age:0,bob:Math.random()*9,air:false,build:false,dead:false},o);e.maxHp=e.hp;G.ents.push(e);return e}
 function tower(team,type,x,y){const s=TS[type];mk(team,type,x,y,{hp:s.hp,dmg:s.dmg,hit:s.hit,range:s.range,r:s.r,build:true,tower:true,hitsAir:true,active:type!=='core',proj:'beam'})}
-function fx(type,x,y,o){G.fx.push(Object.assign({type,x,y,t:0,dur:{splash:.5,poof:.6,hit:.2,boom:.6,zap:.4,big:1.1}[type],seed:Math.random()*6},o))}
+function fx(type,x,y,o){G.fx.push(Object.assign({type,x,y,t:0,dur:{splash:.5,poof:.6,hit:.2,boom:.6,zap:.4,big:1.1,slam:.55}[type],seed:Math.random()*6},o))}
 
 const aliveTower=(tm,side)=>G.ents.some(e=>e.type==='tower'&&e.team===tm&&!e.dead&&(e.x<9?0:1)===side);
 function zoneOk(tm,x,y){
@@ -302,7 +317,7 @@ function play(tm,i,x,y){
   else G.proj.push({kind:'eelw',team:tm,sx:x,sy:y,x,y,tx:x,ty:y,t:0,dur:.25,spell:k});
  }else if(c.kind==='build'){mk(tm,k,x,y,{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,build:true,life:c.life,hitsAir:false,proj:c.proj,dep:1});fx('splash',x,y)}
  else{const offs=c.n===3?[[0,-.45],[-.45,.35],[.45,.35]]:[[0,0]];
-  for(const[ox,oy]of offs)mk(tm,k,clamp(x+ox,.4,W-.4),y+(tm?-oy:oy),{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,speed:c.speed,sight:c.sight,air:!!c.air,hitsAir:!!c.hitsAir,bOnly:!!c.bOnly,proj:c.proj,dep:1});
+  for(const[ox,oy]of offs)mk(tm,k,clamp(x+ox,.4,W-.4),y+(tm?-oy:oy),{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,speed:c.speed,sight:c.sight,air:!!c.air,hitsAir:!!c.hitsAir,bOnly:!!c.bOnly,splash:c.splash||0,proj:c.proj,dep:1});
   fx('splash',x,y)}
  return true}
 
@@ -338,7 +353,9 @@ function move(e,t,dt){let tx=t.x,ty=t.y;if(!e.air)[tx,ty]=wayp(e,tx,ty);
  e.x+=dx/d*s;e.y+=dy/d*s;e.mv=1;e.ang=turn(e.ang,Math.atan2(dy,dx),dt*8)}
 function attack(e,t){e.atk=.18;
  if(e.proj){const sp={beam:14,ink:9,ball:11,peck:10}[e.proj];G.proj.push({kind:e.proj,team:e.team,x:e.x,y:e.y-(e.type==='tower'?1.8:e.type==='core'?1:e.air?.9:.15),tg:t,tx:t.x,ty:t.y,dmg:e.dmg,sp})}
- else{const d=Math.hypot(e.x-t.x,e.y-t.y)||1;hurt(t,e.dmg);fx('hit',t.x+(e.x-t.x)/d*t.r*.8,t.y+(e.y-t.y)/d*t.r*.8)}}
+ else{const d=Math.hypot(e.x-t.x,e.y-t.y)||1;hurt(t,e.dmg);
+  if(e.splash){const sr=e.r+e.splash;for(const o of G.ents)if(o!==t&&!o.dead&&!o.air&&o.team!==e.team&&Math.hypot(o.x-e.x,o.y-e.y)-o.r<=sr)hurt(o,e.dmg);fx('slam',e.x,e.y,{r:sr})}
+  else fx('hit',t.x+(e.x-t.x)/d*t.r*.8,t.y+(e.y-t.y)/d*t.r*.8)}}
 function updEnt(e,dt){
  e.age+=dt;e.px=e.x;e.py=e.y;e.mv=0;if(e.flash>0)e.flash-=dt;if(e.atk>0)e.atk-=dt;
  if(e.dep>0){e.dep-=dt;return}
@@ -399,8 +416,8 @@ function ai(dt){
    if(bn>=2&&bh>=500&&can('puffer'))return aiPlay('puffer',bc.x,bc.y-(bc.air?1.7:bc.speed)*.7)}
   const mine=G.ents.filter(e=>!e.dead&&e.team===1&&!e.tower&&Math.hypot(e.x-front.x,e.y-front.y)<6).reduce((s,e)=>s+e.hp,0);
   if(mine>=tHp*.7||(tHp<260&&G.diff!=='hard'))return;
-  const air=thr.some(e=>e.air),tank=thr.some(e=>e.type==='turtle');
-  const order=air?['octo','gull']:tank?['cannon','shrimp','crab','octo','gull']:['crab','shrimp','octo','gull','cannon'];
+  const air=thr.some(e=>e.air),big=thr.some(e=>e.type==='michael'),tank=thr.some(e=>e.type==='turtle');
+  const order=air?['octo','gull']:big?['gull','octo','cannon','crab','shrimp']:tank?['cannon','shrimp','crab','octo','gull']:['crab','shrimp','octo','gull','cannon'];
   const k=order.find(can);if(!k)return;
   let x=front.x,y=front.y-(k==='gull'?2:1.6);
   if(k==='cannon'){x=front.x<9?6.8:11.2;y=9.2}else if(k==='octo'){x=clamp(front.x+(front.x<9?1.5:-1.5),1,17);y=front.y-5}
@@ -414,6 +431,7 @@ function ai(dt){
  if(en>=th){
   const lanes=[0,1].map(s=>{const t=pt.find(e=>e.type==='tower'&&(e.x<9?0:1)===s);return{s,hp:(t?t.hp:0)+Math.random()*300}}).sort((a,b)=>a.hp-b.hp);
   const bx=BX[lanes[0].s];
+  if(hand.includes('michael')){if(can('michael'))return aiPlay('michael',bx,G.diff==='easy'?7:11);return}
   if(can('turtle'))return aiPlay('turtle',bx,G.diff==='easy'?7:11);
   const opts=['crab','gull','octo','shrimp'].filter(can);
   if(opts.length)return aiPlay(opts[Math.random()*opts.length|0],bx+(Math.random()-.5)*1.6,11.5);
@@ -451,6 +469,8 @@ function drawFx(c,f){const k=f.t/f.dur,a=1-k;c.save();c.translate(f.x,f.y);
   c.strokeStyle=`rgba(201,143,42,${a})`;c.lineWidth=.08;c.beginPath();for(let i=0;i<14;i++){const an=i/14*PI*2;c.moveTo(Math.cos(an)*r*.5,Math.sin(an)*r*.5);c.lineTo(Math.cos(an)*r*1.1,Math.sin(an)*r*1.1)}c.stroke()}
  else if(f.type==='zap'){c.strokeStyle=`rgba(120,240,255,${a})`;c.lineWidth=.09;circ(c,0,0,f.r*(.7+.3*k));c.stroke();c.strokeStyle=`rgba(255,255,255,${a})`;c.lineWidth=.06;
   for(let i=0;i<6;i++){const an=i/6*PI*2+f.seed;c.beginPath();c.moveTo(0,0);for(let j=1;j<=4;j++){const r=f.r*j/4;c.lineTo(Math.cos(an)*r+Math.sin(j*7+f.seed+i)*.25,Math.sin(an)*r+Math.cos(j*5+i)*.25)}c.stroke()}}
+ else if(f.type==='slam'){const r=f.r*(.5+.5*Math.sqrt(k));c.strokeStyle=`rgba(255,246,220,${a})`;c.lineWidth=.12;circ(c,0,0,r);c.stroke();
+  c.fillStyle=`rgba(185,150,95,${a*.75})`;for(let i=0;i<12;i++){const an=i/12*PI*2+f.seed;circ(c,Math.cos(an)*r,Math.sin(an)*r,.2*a+.05);c.fill()}}
  else if(f.type==='big'){for(let i=0;i<2;i++){c.strokeStyle=`rgba(255,245,210,${a*(1-i*.4)})`;c.lineWidth=.14;circ(c,0,-.5,.6+k*(2.6-i));c.stroke()}
   c.fillStyle=`rgba(150,145,135,${a})`;for(let i=0;i<9;i++){const an=i/9*PI*2+f.seed,r=k*2.2;circ(c,Math.cos(an)*r,Math.sin(an)*r-.5-Math.sin(k*PI)*.8,.16);c.fill()}}
  c.restore()}
@@ -480,10 +500,10 @@ function render(){const c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.wid
 /* ---------- UI ---------- */
 const ICON={};
 function makeIcons(){for(const k of Object.keys(C)){const v=document.createElement('canvas');v.width=v.height=128;const c=v.getContext('2d');
- const sc={crab:52,shrimp:74,octo:70,turtle:50,gull:62,cannon:60,puffer:80,eel:66}[k];c.setTransform(sc,0,0,sc,64,64+(k==='gull'?sc*.55:k==='octo'?10:0));
+ const sc={crab:52,shrimp:74,octo:70,turtle:50,gull:62,cannon:60,puffer:80,eel:66,michael:42}[k];c.setTransform(sc,0,0,sc,64,64+(k==='gull'?sc*.55:k==='octo'?10:k==='michael'?5:0));
  SPR[k](c,PAL[0],{t:.6,ang:-PI/2,mv:0,atk:0});ICON[k]=v.toDataURL()}}
 function stat(c){if(c.kind==='spell')return`范围 ${c.rad} · 伤害 ${c.dmg}${c.stun?` · 麻痹 ${c.stun} 秒`:''} · 对塔 35%`;
- return`${c.n?c.n+' 只 · ':''}生命 ${c.hp} · 伤害 ${c.dmg} · ${c.range>1?'射程 '+c.range:'近战'}${c.air?' · 飞行':''}${c.bOnly?' · 只打建筑':''}${c.life?' · 存在 '+c.life+' 秒':''}`}
+ return`${c.n?c.n+' 只 · ':''}生命 ${c.hp} · 伤害 ${c.dmg} · ${c.range>1?'射程 '+c.range:'近战'}${c.air?' · 飞行':''}${c.bOnly?' · 只打建筑':''}${c.splash?' · 范围砸地':''}${c.life?' · 存在 '+c.life+' 秒':''}`}
 function renderCards(){cardsEl.innerHTML=G.hand[0].map((k,i)=>`<button class="card" data-i="${i}" data-k="${k}" aria-label="${C[k].name}，${C[k].cost} 点潮能"><span class="cost">${C[k].cost}</span><img src="${ICON[k]}" alt=""><span class="nm"><span class="l">${C[k].name}</span><span class="s">${C[k].s}</span></span></button>`).join('');$('#nxt').src=ICON[G.queue[0][0]]}
 function updPearls(){for(const[id,tm]of[['#pm',0],['#pf',1]])$(id).innerHTML=[0,1,2].map(i=>`<i class="pl${i<G.pearls[tm]?' on':''}"></i>`).join('')}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1500)}
