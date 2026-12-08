@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>潮汐守卫</title>
-<meta name="claude:search" content="潮汐守卫是一款原创的实时卡牌对战塔防小游戏：在被海沟分成两半的沙洲战场上，用潮能召唤小虾、铁钳蟹、墨汁章鱼、巨岩海龟、海鸥等海洋兵种，推倒对手的灯塔和珊瑚堡。竖屏战场、卡通海洋画风，对战电脑，可选三种难度。属于双路推塔、即时策略卡牌对战类游戏。">
+<meta name="claude:search" content="潮汐守卫是一款原创的实时卡牌对战塔防小游戏：在被海沟分成两半的沙洲战场上，用潮能召唤小虾、铁钳蟹、墨汁章鱼、巨岩海龟、海鸥等海洋兵种，推倒对手的灯塔和珊瑚堡。竖屏战场、卡通海洋画风，带合成音效，对战电脑，可选三种难度。属于双路推塔、即时策略卡牌对战类游戏。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
@@ -27,6 +27,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top .sub{color:var(--mute);font-size:14px;white-space:nowrap}
 .top .sp{flex:1}
 .ib{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);white-space:nowrap}
+.snd{padding:0;display:grid;place-items:center}
+.snd[aria-pressed=true] .x,.snd[aria-pressed=false] .w{display:none}
+.snd[aria-pressed=false]{opacity:.7}
 .stage{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:32px;padding:0 16px 28px;max-width:1240px;margin:0 auto}
 .game{width:var(--gw,340px);flex:none;max-width:100%}
 .hudTop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:44px;gap:8px;font-size:14px}
@@ -87,7 +90,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top"><h1>潮汐守卫</h1><span class="sub">沙洲卡牌对战</span><span class="sp"></span><button class="ib" id="bPause">暂停</button><button class="ib" id="bNew">重开</button></header>
+<header class="top"><h1>潮汐守卫</h1><span class="sub">沙洲卡牌对战</span><span class="sp"></span><button class="ib snd" id="bSnd" aria-pressed="true" aria-label="音效" title="音效开关（M）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button class="ib" id="bPause">暂停</button><button class="ib" id="bNew">重开</button></header>
 <main class="stage">
  <section class="game" aria-label="对战区">
   <div class="hudTop">
@@ -119,7 +122,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <aside class="guide">
   <h2>卡牌图鉴</h2>
   <ul class="dex" id="dex"></ul>
-  <p class="tip">灯塔和珊瑚堡会自动攻击射程内的敌人。珊瑚堡平时休眠，被攻击或己方灯塔倒下后才会开火。快捷键：1–4 选牌，Esc 取消，P 暂停。</p>
+  <p class="tip">灯塔和珊瑚堡会自动攻击射程内的敌人。珊瑚堡平时休眠，被攻击或己方灯塔倒下后才会开火。快捷键：1–4 选牌，Esc 取消，P 暂停，M 开关音效。</p>
  </aside>
 </main>
 <script>
@@ -150,6 +153,39 @@ const SK='tidewardens-v1';let ST={diff:'normal',w:0,l:0,d:0};
 try{Object.assign(ST,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
 if(!DIFF[ST.diff])ST.diff='normal';
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+
+/* ---------- sound (synthesized with Web Audio, no files) ---------- */
+let AC=null,MG=null,NB=null;const lastS={};
+function audio(){if(AC)return AC;try{const A=window.AudioContext||window.webkitAudioContext;AC=new A();const comp=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.5;MG.connect(comp);comp.connect(AC.destination);
+ NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}return AC}
+function unlock(){if(ST.snd===false)return;const a=audio();if(a&&a.state==='suspended')a.resume().catch(()=>{})}
+function tone(type,f0,f1,dur,vol,delay=0){const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.03)}
+function hiss(dur,vol,ft,f0,f1,delay=0){const t=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.6);s.stop(t+dur+.03)}
+const SFX={
+ select:()=>tone('sine',880,1250,.06,.1),
+ deploy:()=>{hiss(.22,.22,'bandpass',1800,400);tone('sine',300,120,.18,.22)},
+ bad:()=>tone('square',190,140,.15,.07),
+ ink:()=>tone('sine',540,220,.12,.11),
+ beam:()=>tone('triangle',1400,620,.1,.06),
+ ball:()=>{tone('sine',170,70,.14,.2);hiss(.06,.07,'lowpass',2000)},
+ peck:()=>tone('square',1600,1250,.04,.035),
+ hit:()=>hiss(.05,.12,'bandpass',900+Math.random()*700),
+ pop:()=>tone('sine',300,1100,.09,.12),
+ throw:()=>hiss(.4,.08,'bandpass',500,2600),
+ boom:()=>{hiss(.7,.5,'lowpass',1300,80);tone('sine',110,40,.5,.38)},
+ zap:()=>{for(let i=0;i<6;i++)tone('sawtooth',300+Math.random()*900,null,.05,.06,i*.035);hiss(.25,.1,'highpass',3000)},
+ crumble:()=>{hiss(1.1,.5,'lowpass',900,60);tone('sine',90,35,.9,.42);for(let i=0;i<5;i++)hiss(.08,.14,'bandpass',300+Math.random()*500,null,.1+i*.12)},
+ chime:()=>{tone('sine',880,null,.25,.14);tone('sine',1320,null,.4,.12,.12)},
+ tick:()=>tone('sine',1050,null,.05,.08),
+ start:()=>[392,523,659].forEach((f,i)=>tone('triangle',f,null,.2,.13,i*.09)),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone('triangle',f,null,.32,.16,i*.13)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>tone('triangle',f,null,.36,.15,i*.16)),
+ draw:()=>{tone('triangle',440,null,.3,.14);tone('triangle',440,null,.3,.14,.26)}
+};
+const GAP={hit:.06,beam:.07,ink:.06,peck:.06,ball:.07,pop:.05,deploy:.05};
+function sfx(n){if(ST.snd===false||!AC||AC.state!=='running')return;const now=AC.currentTime;if(now-(lastS[n]??-9)<(GAP[n]||.03))return;lastS[n]=now;try{SFX[n]()}catch(e){}}
 
 /* ---------- drawing primitives ---------- */
 function ell(c,x,y,rx,ry,rot=0){c.beginPath();c.ellipse(x,y,rx,ry,rot,0,PI*2)}
@@ -298,25 +334,25 @@ function play(tm,i,x,y){
  if(G.en[tm]<c.cost||!valid(tm,k,x,y))return false;
  G.en[tm]-=c.cost;G.hand[tm][i]=G.queue[tm].shift();G.queue[tm].push(k);
  if(c.kind==='spell'){
-  if(k==='puffer'){const core=G.ents.find(e=>e.team===tm&&e.type==='core');const sx=core?core.x:9,sy=core?core.y:(tm?2:28);G.proj.push({kind:'puffer',team:tm,sx,sy,x:sx,y:sy,tx:x,ty:y,t:0,dur:.35+Math.hypot(x-sx,y-sy)/14,spell:k})}
+  if(k==='puffer'){const core=G.ents.find(e=>e.team===tm&&e.type==='core');const sx=core?core.x:9,sy=core?core.y:(tm?2:28);G.proj.push({kind:'puffer',team:tm,sx,sy,x:sx,y:sy,tx:x,ty:y,t:0,dur:.35+Math.hypot(x-sx,y-sy)/14,spell:k});sfx('throw')}
   else G.proj.push({kind:'eelw',team:tm,sx:x,sy:y,x,y,tx:x,ty:y,t:0,dur:.25,spell:k});
- }else if(c.kind==='build'){mk(tm,k,x,y,{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,build:true,life:c.life,hitsAir:false,proj:c.proj,dep:1});fx('splash',x,y)}
+ }else if(c.kind==='build'){mk(tm,k,x,y,{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,build:true,life:c.life,hitsAir:false,proj:c.proj,dep:1});fx('splash',x,y);sfx('deploy')}
  else{const offs=c.n===3?[[0,-.45],[-.45,.35],[.45,.35]]:[[0,0]];
   for(const[ox,oy]of offs)mk(tm,k,clamp(x+ox,.4,W-.4),y+(tm?-oy:oy),{hp:c.hp,dmg:c.dmg,hit:c.hit,range:c.range,r:c.r,speed:c.speed,sight:c.sight,air:!!c.air,hitsAir:!!c.hitsAir,bOnly:!!c.bOnly,proj:c.proj,dep:1});
-  fx('splash',x,y)}
+  fx('splash',x,y);sfx('deploy')}
  return true}
 
 function blast(tm,k,x,y){const c=C[k];
  for(const e of G.ents){if(e.dead||e.team===tm)continue;if(Math.hypot(e.x-x,e.y-y)<=c.rad+e.r*.5){hurt(e,e.tower?c.dmg*.35:c.dmg);if(c.stun&&!e.dead){e.stun=Math.max(e.stun,c.stun);e.cd=Math.max(e.cd,e.hit*.5)}}}
- fx(k==='puffer'?'boom':'zap',x,y,{r:c.rad})}
+ fx(k==='puffer'?'boom':'zap',x,y,{r:c.rad});sfx(k==='puffer'?'boom':'zap')}
 function hurt(e,d){if(e.dead)return;e.hp-=d;e.flash=.12;if(e.type==='core')e.active=true;if(e.hp<=0){e.hp=0;die(e)}}
 function die(e){e.dead=true;
- if(e.tower){const o=1-e.team;fx('big',e.x,e.y);
+ if(e.tower){const o=1-e.team;fx('big',e.x,e.y);sfx('crumble');
   if(e.type==='core'){G.pearls[o]=3;updPearls();end(o);return}
   G.pearls[o]=Math.min(3,G.pearls[o]+1);const core=G.ents.find(k=>k.team===e.team&&k.type==='core');if(core)core.active=true;updPearls();
   if(e.team===1&&!G.over)toast('推倒灯塔！这一路可以往前放兵了');
   if(G.ot)end(o)}
- else fx('poof',e.x,e.y)}
+ else{fx('poof',e.x,e.y);sfx('pop')}}
 function end(w){if(G.over)return;G.over=true;G.sel=-1;ST[w===0?'w':w===1?'l':'d']++;save();setTimeout(()=>showEnd(w),1100)}
 
 /* ---------- simulation ---------- */
@@ -337,8 +373,8 @@ function move(e,t,dt){let tx=t.x,ty=t.y;if(!e.air)[tx,ty]=wayp(e,tx,ty);
  const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1e-3)return;const s=Math.min(e.speed*dt,d);
  e.x+=dx/d*s;e.y+=dy/d*s;e.mv=1;e.ang=turn(e.ang,Math.atan2(dy,dx),dt*8)}
 function attack(e,t){e.atk=.18;
- if(e.proj){const sp={beam:14,ink:9,ball:11,peck:10}[e.proj];G.proj.push({kind:e.proj,team:e.team,x:e.x,y:e.y-(e.type==='tower'?1.8:e.type==='core'?1:e.air?.9:.15),tg:t,tx:t.x,ty:t.y,dmg:e.dmg,sp})}
- else{const d=Math.hypot(e.x-t.x,e.y-t.y)||1;hurt(t,e.dmg);fx('hit',t.x+(e.x-t.x)/d*t.r*.8,t.y+(e.y-t.y)/d*t.r*.8)}}
+ if(e.proj){const sp={beam:14,ink:9,ball:11,peck:10}[e.proj];G.proj.push({kind:e.proj,team:e.team,x:e.x,y:e.y-(e.type==='tower'?1.8:e.type==='core'?1:e.air?.9:.15),tg:t,tx:t.x,ty:t.y,dmg:e.dmg,sp});sfx(e.proj)}
+ else{const d=Math.hypot(e.x-t.x,e.y-t.y)||1;hurt(t,e.dmg);sfx('hit');fx('hit',t.x+(e.x-t.x)/d*t.r*.8,t.y+(e.y-t.y)/d*t.r*.8)}}
 function updEnt(e,dt){
  e.age+=dt;e.px=e.x;e.py=e.y;e.mv=0;if(e.flash>0)e.flash-=dt;if(e.atk>0)e.atk-=dt;
  if(e.dep>0){e.dep-=dt;return}
@@ -372,8 +408,9 @@ function updProj(dt){
 function updFx(dt){for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.dur)}
 function step(dt){
  G.t-=dt;
- if(!G.ot&&!G.dbl&&G.t<=60){G.dbl=true;toast('最后 60 秒：潮能回复翻倍')}
- if(G.t<=0){if(G.ot)return end(-1);if(G.pearls[0]!==G.pearls[1])return end(G.pearls[0]>G.pearls[1]?0:1);G.ot=true;G.t=60;toast('加时赛：先推倒一座塔者获胜')}
+ const sec=Math.ceil(G.t);if(sec!==G.sec){G.sec=sec;if(sec>0&&sec<=10)sfx('tick')}
+ if(!G.ot&&!G.dbl&&G.t<=60){G.dbl=true;toast('最后 60 秒：潮能回复翻倍');sfx('chime')}
+ if(G.t<=0){if(G.ot)return end(-1);if(G.pearls[0]!==G.pearls[1])return end(G.pearls[0]>G.pearls[1]?0:1);G.ot=true;G.t=60;toast('加时赛：先推倒一座塔者获胜');sfx('chime')}
  const rate=dt/2.8*(G.ot||G.t<=60?2:1);
  G.en[0]=Math.min(10,G.en[0]+rate);G.en[1]=Math.min(10,G.en[1]+rate*DIFF[G.diff].mult);
  for(const e of G.ents)if(!e.dead)updEnt(e,dt);
@@ -494,19 +531,19 @@ function hud(){const e=G.en[0];enB.style.width=e*10+'%';const n=String(Math.floo
  for(const b of cardsEl.children){b.classList.toggle('poor',C[b.dataset.k].cost>e);b.classList.toggle('sel',+b.dataset.i===G.sel)}}
 function rec(){const s=`战绩：${ST.w} 胜 ${ST.l} 负 ${ST.d} 平`;$('#rec').textContent=s;$('#rec2').textContent=s}
 function showEnd(w){$('#eT').textContent=w===0?'胜利！':w===1?'惜败':'平局';
- $('#eD').textContent=`${DIFF[G.diff].n}难度，珍珠 ${G.pearls[0]} : ${G.pearls[1]}。`+(w===0?'沙洲是你的了。':w===1?'对手守住了海沟，再试一次？':'双方势均力敌。');rec();$('#ovEnd').hidden=false}
+ $('#eD').textContent=`${DIFF[G.diff].n}难度，珍珠 ${G.pearls[0]} : ${G.pearls[1]}。`+(w===0?'沙洲是你的了。':w===1?'对手守住了海沟，再试一次？':'双方势均力敌。');rec();$('#ovEnd').hidden=false;sfx(w===0?'win':w===1?'lose':'draw')}
 function segUpd(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===ST.diff)))}
-function start(){newGame(ST.diff);G.started=true;G.think=2.5;['#ovStart','#ovEnd','#ovPause'].forEach(s=>$(s).hidden=true);$('#bPause').textContent='暂停';segUpd();renderCards();updPearls()}
+function start(){newGame(ST.diff);G.started=true;G.think=2.5;['#ovStart','#ovEnd','#ovPause'].forEach(s=>$(s).hidden=true);$('#bPause').textContent='暂停';segUpd();renderCards();updPearls();unlock();setTimeout(()=>sfx('start'),60)}
 function menu(){newGame(ST.diff);['#ovEnd','#ovPause'].forEach(s=>$(s).hidden=true);$('#ovStart').hidden=false;$('#bPause').textContent='暂停';renderCards();updPearls();rec()}
 function togglePause(){if(!G.started||G.over)return;G.paused=!G.paused;$('#ovPause').hidden=!G.paused;$('#bPause').textContent=G.paused?'继续':'暂停'}
 function toTile(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;return x>=0&&x<=W&&y>=0&&y<=H?{x,y}:null}
 function deploy(x,y){const i=G.sel;if(i<0)return;const k=G.hand[0][i];
- if(G.en[0]<C[k].cost){toast('潮能不足');return}
- if(!valid(0,k,x,y)){toast(zoneOk(0,x,y)?'这里放不下':'只能放在己方半场');return}
+ if(G.en[0]<C[k].cost){toast('潮能不足');sfx('bad');return}
+ if(!valid(0,k,x,y)){toast(zoneOk(0,x,y)?'这里放不下':'只能放在己方半场');sfx('bad');return}
  play(0,i,x,y);G.sel=-1;renderCards()}
 const live=()=>G.started&&!G.over&&!G.paused;
 cardsEl.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.card');if(!b||!live())return;ev.preventDefault();const i=+b.dataset.i;
- drag={i,pid:ev.pointerId,x0:ev.clientX,y0:ev.clientY,moved:false,was:G.sel===i};G.sel=i;try{b.setPointerCapture(ev.pointerId)}catch(e){}});
+ drag={i,pid:ev.pointerId,x0:ev.clientX,y0:ev.clientY,moved:false,was:G.sel===i};if(G.sel!==i)sfx('select');G.sel=i;try{b.setPointerCapture(ev.pointerId)}catch(e){}});
 addEventListener('pointermove',ev=>{G.hover=toTile(ev);if(drag&&ev.pointerId===drag.pid&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)>10)drag.moved=true});
 addEventListener('pointerup',ev=>{if(!drag||ev.pointerId!==drag.pid)return;const d=drag;drag=null;const h=toTile(ev);
  if(d.moved){if(h&&live())deploy(h.x,h.y);else G.sel=-1}else if(d.was)G.sel=-1;
@@ -514,8 +551,12 @@ addEventListener('pointerup',ev=>{if(!drag||ev.pointerId!==drag.pid)return;const
 addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('pointerdown',ev=>{if(drag||G.sel<0||!live())return;const h=toTile(ev);if(h){deploy(h.x,h.y);if(ev.pointerType!=='mouse')G.hover=null}});
 cv.addEventListener('pointerleave',()=>{if(!drag)G.hover=null});
-addEventListener('keydown',ev=>{if(!G.started||G.over)return;
- if(ev.key>='1'&&ev.key<='4'&&!G.paused)G.sel=+ev.key-1;else if(ev.key==='Escape')G.sel=-1;else if(ev.key==='p'||ev.key==='P')togglePause()});
+addEventListener('keydown',ev=>{if(ev.key==='m'||ev.key==='M'){toggleSnd();return}if(!G.started||G.over)return;
+ if(ev.key>='1'&&ev.key<='4'&&!G.paused){const i=+ev.key-1;if(G.sel!==i)sfx('select');G.sel=i}else if(ev.key==='Escape')G.sel=-1;else if(ev.key==='p'||ev.key==='P')togglePause()});
+function sndUpd(){$('#bSnd').setAttribute('aria-pressed',String(ST.snd!==false))}
+function toggleSnd(){ST.snd=ST.snd===false;save();sndUpd();if(ST.snd){unlock();setTimeout(()=>sfx('select'),60)}}
+$('#bSnd').onclick=toggleSnd;
+addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ST.diff=b.dataset.d;save();segUpd()});
 $('#bGo').onclick=start;$('#bAgain').onclick=start;$('#bMenu').onclick=menu;$('#bResume').onclick=togglePause;$('#bPause').onclick=togglePause;$('#bNew').onclick=menu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&live())togglePause()});
@@ -534,7 +575,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 
 makeIcons();
 $('#dex').innerHTML=Object.entries(C).map(([k,c])=>`<li><img src="${ICON[k]}" alt=""><div><b>${c.name}</b><span class="c">${c.cost}</span><p>${c.desc}</p><small>${stat(c)}</small></div></li>`).join('');
-newGame(ST.diff);segUpd();rec();layout();renderCards();updPearls();requestAnimationFrame(frame);
+newGame(ST.diff);segUpd();sndUpd();rec();layout();renderCards();updPearls();requestAnimationFrame(frame);
 }
 </script>
 </body>
